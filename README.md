@@ -1,6 +1,6 @@
 # Cleaning Guru redesign
 
-The site is static and serves its layout, fonts and imagery locally. The footer uses a compact Google Maps share embed with the pin and zoom from the [original contact map](https://cleaningguru.ca/#59cbd3e8-a3e2-418c-a6d9-28c96592a96f). From this folder, run:
+The site is static and serves its layout and imagery locally. Geist loads from Google Fonts for headings and interface text. The footer uses a compact Google Maps share embed with a wider neighbourhood view centred on the same pin as the [original contact map](https://cleaningguru.ca/#59cbd3e8-a3e2-418c-a6d9-28c96592a96f). From this folder, run:
 
 ```sh
 python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
@@ -46,3 +46,7 @@ The original cleaning scene was created and recoloured with built-in ImageGen. I
 The update used this prompt.
 
 > Edit the supplied existing Cleaning Guru hero photograph. Make one selective color update only: change the small coral/rust throw pillow behind the worker’s hands, on the cream sofa, to natural muted sky blue (#8bc9e8 in the lit midtones). Preserve the exact original wide landscape composition, framing, worker pose, face crop, hands, wand geometry, hose, sofa, cushions other than the coral cushion, room, textiles, lighting, camera angle, shadows, contrast and grain. Keep the pillow shape, stitching and material unchanged. Preserve the original aspect ratio as closely as possible. No new objects, words, borders, logos, or graphics.
+
+## Footer artwork
+
+The shared footer includes the hand-drawn paths from `footer-vacuum.svg`. CSS moves the vacuum from right to left, rolls its wheel and brush, and reveals a strip of groomed carpet immediately behind the nozzle. Reduced-motion mode shows the parked illustration.

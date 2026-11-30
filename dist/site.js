@@ -221,7 +221,7 @@ if (!reducedMotion.matches && "IntersectionObserver" in window) {
     }
   }, { rootMargin: "0px 0px 24px 0px" });
 
-  document.querySelectorAll(".block, .process-feature, .extra-services, .process-page, .about-panel, .policy-card").forEach((section) => {
-    if (section.getBoundingClientRect().top > window.innerHeight) reveal.observe(section);
+  document.querySelectorAll(".block, .process-feature, .extra-services, .process-page, .about-panel, .policy-card, .footer-art").forEach((section) => {
+    if (section.matches(".footer-art") || section.getBoundingClientRect().top > window.innerHeight) reveal.observe(section);
   });
 }

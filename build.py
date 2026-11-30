@@ -25,11 +25,21 @@ ICONS = {
     'menu': '<path d="M4 8h16M4 16h16"/>',
     'mail': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
     'chevron': '<path d="m14.5 5-7 7 7 7"/>',
+    'office': '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h1m5 0h1m-7 5h1m5 0h1m-5 9v-5h4v5"/>',
+    'sofa': '<path d="M5 12V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4M6 16h12M4 19v2m16-2v2"/><path d="M6 15v-3a2 2 0 0 0-4 0v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v3"/>',
+    'rug': '<rect x="5" y="5" width="14" height="14" rx="1"/><path d="M7 3v2m5-2v2m5-2v2M7 19v2m5-2v2m5-2v2m-5-13 4 4-4 4-4-4z"/>',
+    'arrow': '<path d="M5 12h14m-5-5 5 5-5 5"/>',
+    'quote': '<path d="M5 3.5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4H5a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z"/><path d="M7 8h10M7 12h6"/>',
+    'instagram': '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.5" r="1.1" stroke="none" fill="currentColor"/>',
+    'facebook': '<path fill="currentColor" stroke="none" d="M14.1 22v-9h3l.5-3.5h-3.5V7.3c0-1 .3-1.8 1.8-1.8h1.9V2.4c-.9-.1-1.8-.2-2.7-.2-2.8 0-4.7 1.7-4.7 4.9v2.4H7.3V13h3.1v9Z"/>',
+    'tiktok': '<path fill="currentColor" stroke="none" d="M14 2h3a5.1 5.1 0 0 0 4.6 4.8v3.3a8 8 0 0 1-4.6-1.6v7.3a6.4 6.4 0 1 1-6.4-6.4l.8.1v3.4a3.1 3.1 0 1 0 2.6 3V2Z"/>',
     'wand': '<path d="m13.5 15.5 5-9m-7 8.5 5.5-10.5c.6-1 1.5-1.5 2.5-1.5H22m-9.5 11.5L5 17l-2 3h13l-1-3-2.5-2.5Z"/>',
 }
 
 def icon(name):
     return f'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>'
+
+SERVICE_ICONS = {'residential': 'house', 'commercial': 'office', 'upholstery': 'sofa', 'rugs': 'rug'}
 
 def logo():
     return '<a class="brand" href="/" aria-label="Cleaning Guru home"><img class="brand-image" src="/assets/cleaning-guru-logo.jpg" alt="" width="100" height="100"><span>Cleaning Guru</span></a>'
@@ -38,7 +48,7 @@ def call(text='Call now', cls=''):
     return f'<a class="button {cls}" href="{PHONE}">{icon("phone")} {text}</a>'
 
 def quote(label='Get a free quote', service='', cls='button-sky'):
-    return f'<a class="button {cls}" href="/#contact" aria-haspopup="dialog" data-quote data-service="{service}">{label}</a>'
+    return f'<a class="button {cls}" href="/#contact" aria-haspopup="dialog" data-quote data-service="{service}">{icon("quote")} {label}</a>'
 
 def header(page):
     links = [('Services','/services'),('Our process','/our-process'),('About','/about-us'),('FAQ','/#faq')]
@@ -52,32 +62,46 @@ def header(page):
     </header>'''
 
 def socials():
-    links = ''.join(f'<a href="{url}">{name}</a>' for name, url in SOCIAL_PROFILES.items())
+    links = ''.join(f'<a href="{url}" aria-label="Cleaning Guru on {name}" title="{name}">{icon(name.lower())}</a>' for name, url in SOCIAL_PROFILES.items())
     return f'<div class="socials">{links}</div>'
 
+VACUUM_DRAWING = Path(__file__).with_name("footer-vacuum.svg").read_text(encoding="utf-8")
+
 def footer():
+    service_links = ''.join(
+        f'<a href="{SERVICE_GUIDES[key]["route"].rstrip("/")}">{icon(SERVICE_ICONS[key])} {name}</a>'
+        for key, name, *_ in SERVICES
+    )
     return f'''<footer class="site-footer" id="contact">
-      <div class="shell footer-inner">
-        <div class="footer-lead">
-          <div><p class="eyebrow">{icon("spark")} Free estimates</p><h2>Let's talk <em>cleaning.</em></h2><p>Tell us what needs a clean and we’ll help you choose the right service.</p><div class="actions">{quote()}{call("(403) 612-6766","button-light")}</div></div>
-          <div class="service-area">
-            <h3>{icon("pin")} Serving Calgary</h3>
-            <p>Calgary, Alberta · T3K 5Z3</p>
-            <p class="service-area-hours">{icon("clock")} Available Monday to Saturday</p>
-            <div class="service-map">
-              <iframe title="Google Maps view of Cleaning Guru's published location in Calgary" src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d5004.910235548795!2d-114.0534827!3d51.1553984!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zNTHCsDA5JzE5LjQiTiAxMTTCsDAzJzEyLjUiVw!5e0!3m2!1sen!2sca!4v1796032221216!5m2!1sen!2sca" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-              <a class="map-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=51.1553984%2C-114.0534827">Get directions</a>
-            </div>
+      <div class="shell">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            {logo()}
+            <p>Carpet, rug and upholstery care for Calgary homes and businesses.</p>
+            {quote()}
+            {socials()}
           </div>
+          <nav class="footer-links" aria-label="Cleaning services">
+            <h2>Services</h2>{service_links}<a href="/services">{icon("arrow")} All services &amp; pricing</a>
+          </nav>
+          <nav class="footer-links" aria-label="Company and contact">
+            <h2>Cleaning Guru</h2><a href="/our-process">Our process</a><a href="/about-us">About us</a><a href="/#faq">FAQs</a>
+            <a href="{PHONE}">{icon("phone")} (403) 612-6766</a><a href="mailto:{EMAIL}">{icon("mail")} Email us</a>
+          </nav>
+          <section class="footer-location" aria-labelledby="footer-location-title">
+            <div class="location-details">
+              <h2 id="footer-location-title">Serving Calgary</h2>
+              <p>{icon("pin")} Calgary, Alberta · T3K 5Z3</p><p>{icon("clock")} Monday to Saturday</p>
+              <a class="map-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=51.1553984%2C-114.0534827">{icon("arrow")} Get directions</a>
+            </div>
+            <iframe title="Google Maps view of Cleaning Guru's published location in Calgary" src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d20019.64094219518!2d-114.0534827!3d51.1553984!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zNTHCsDA5JzE5LjQiTiAxMTTCsDAzJzEyLjUiVw!5e0!3m2!1sen!2sca!4v1796032221216!5m2!1sen!2sca" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </section>
         </div>
-        <div class="footer-nav">
-          <div>{logo()}<p>Carpet, rug and upholstery care for Calgary homes and businesses.</p></div>
-          <div><h3>Explore</h3><a href="/services">Services & pricing</a><a href="/our-process">Our process</a><a href="/about-us">About us</a><a href="/#faq">FAQs</a></div>
-          <div><h3>Contact</h3><a href="{PHONE}">(403) 612-6766</a><a class="email-link" href="mailto:{EMAIL}">{EMAIL}</a>{socials()}</div>
-        </div>
-        <div class="footer-end"><p>© 2026 Cleaning Guru Carpet & Upholstery Cleaning</p><a href="/policies">Cancellation policy</a></div>
+        <div class="footer-art" id="vacuum">{VACUUM_DRAWING}</div>
+        <div class="footer-end"><p>© 2026 Cleaning Guru Carpet &amp; Upholstery Cleaning</p><a href="/policies">Cancellation policy</a></div>
       </div>
     </footer>'''
+
 
 SERVICES = [
     ('residential','Residential carpet cleaning','Room, stair and landing carpet cleaning for homes, condos and apartments.','$0.35 / sq ft','Freshly cleaned carpet in a living room'),
@@ -90,7 +114,7 @@ def service_card(service):
     key, name, desc, cost, alt = service
     return f'''<article class="service-card">
       <a class="service-media" href="/services#{key}" tabindex="-1" aria-hidden="true"><img src="/assets/{key}.jpg" alt="" loading="lazy" width="800" height="520"></a>
-      <div class="service-copy"><p class="rate">{cost}</p><h3><a href="/services#{key}">{name}</a></h3><p>{desc}</p></div>
+      <div class="service-copy"><p class="rate">{icon(SERVICE_ICONS[key])} {cost}</p><h3><a href="/services#{key}">{name}</a></h3><p>{desc}</p></div>
     </article>'''
 
 FAQ = [
@@ -255,7 +279,7 @@ def services():
           <div class="pricing-summary">
             <div class="pricing-media"><img src="/assets/{key}.jpg" alt="{alt}" width="800" height="520" loading="lazy"></div>
             <div class="pricing-copy">
-              <p class="rate">{starting_rate}</p>
+              <p class="rate">{icon(SERVICE_ICONS[key])} {starting_rate}</p>
               <h2><button class="pricing-toggle" type="button" aria-expanded="false" aria-controls="{key}-details">{name}<span class="pricing-icon">{icon("plus")}</span></button></h2>
               <p>{desc}</p>
             </div>
@@ -419,6 +443,9 @@ def page(route, title, description, content, service_key=None):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fcfdf9">
 <link rel="icon" href="/assets/cleaning-guru-logo.jpg" type="image/jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:ital,wght@0,400;0,500;0,600;1,400;1,600&amp;display=swap">
 <link rel="stylesheet" href="/styles.css">
 <script type="application/ld+json">{structured_data(route, title, service_key)}</script>
 <script defer src="/site.js"></script>
