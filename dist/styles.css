@@ -50,6 +50,7 @@ body { margin: 0; background: var(--paper); color: var(--deep); font: 400 16px/1
 body:has(dialog[open]) { overflow: hidden; }
 ::selection { background: var(--sky); color: var(--deep); }
 a { color: inherit; text-decoration: none; }
+.text-link { color: var(--leaf); text-decoration: underline; text-underline-offset: .16em; }
 button, input, select, textarea { font: inherit; }
 button { color: inherit; }
 img { display: block; max-width: 100%; height: auto; }
@@ -258,6 +259,10 @@ ul, ol { padding: 0; margin: 0; }
 .maid-card { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; padding: clamp(22px, 4vw, 55px); border: 1px solid var(--line); border-radius: 22px; }
 .maid-card h3 { font: 400 clamp(2.4rem, 4.6vw, 4.6rem)/.9 var(--serif); margin-block: 10px; }
 .maid-card .button { margin-top: 15px; }
+.service-detail-card h2 { font-size: clamp(2.6rem, 4.5vw, 4.8rem); margin-bottom: 12px; }
+.service-detail-card .actions { margin-top: 16px; }
+.service-detail-card .actions .button { margin-top: 0; }
+.service-detail-card h3 { font-size: clamp(2.2rem, 3vw, 3.3rem); }
 .process-page { display: grid; grid-template-columns: 1.1fr 1fr; align-items: start; gap: clamp(28px, 5vw, 75px); }
 .process-page > img { width: 100%; height: min(46vw, 610px); object-fit: cover; object-position: 63% center; border-radius: 26px; }
 .process-page ol { list-style: none; counter-reset: steps; border-top: 1px solid var(--line); }

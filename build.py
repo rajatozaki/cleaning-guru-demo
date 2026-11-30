@@ -1,8 +1,16 @@
+import json
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent / 'dist'
 PHONE = 'tel:+14036126766'
 EMAIL = 'cleaninggurucarpetcleaning@gmail.com'
+SITE_URL = 'https://cleaningguru.ca'
+SOCIAL_PROFILES = {
+    'Facebook': 'https://www.facebook.com/474017126010911',
+    'Instagram': 'https://www.instagram.com/cleaning_guru_/',
+    'TikTok': 'https://www.tiktok.com/@cleaning_guru9',
+}
 
 ICONS = {
     'spark': '<path d="M12 1.8c0 5.8 4.3 10.2 10.2 10.2C16.3 12 12 16.4 12 22.2 12 16.4 7.7 12 1.8 12 7.7 12 12 7.6 12 1.8Z" fill="currentColor" stroke="none"/>',
@@ -33,9 +41,9 @@ def quote(label='Get a free quote', service='', cls='button-sky'):
     return f'<a class="button {cls}" href="/#contact" aria-haspopup="dialog" data-quote data-service="{service}">{label}</a>'
 
 def header(page):
-    links = [('Services','/services/'),('Our process','/our-process/'),('About','/about-us/'),('FAQ','/#faq')]
+    links = [('Services','/services'),('Our process','/our-process'),('About','/about-us'),('FAQ','/#faq')]
     current = ' aria-current="page"'
-    nav = ''.join(f'<a href="{url}"{current if url == page else ""}>{name}</a>' for name,url in links)
+    nav = ''.join(f'<a href="{url}"{current if url == page.rstrip("/") else ""}>{name}</a>' for name,url in links)
     return f'''<header class="site-header shell">
       {logo()}
       <button class="mobile-menu icon-button" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">{icon("menu")}</button>
@@ -44,7 +52,8 @@ def header(page):
     </header>'''
 
 def socials():
-    return '''<div class="socials"><a href="https://www.facebook.com/474017126010911">Facebook</a><a href="https://www.instagram.com/cleaning_guru_/">Instagram</a><a href="https://www.tiktok.com/@cleaning_guru9">TikTok</a></div>'''
+    links = ''.join(f'<a href="{url}">{name}</a>' for name, url in SOCIAL_PROFILES.items())
+    return f'<div class="socials">{links}</div>'
 
 def footer():
     return f'''<footer class="site-footer" id="contact">
@@ -63,29 +72,30 @@ def footer():
         </div>
         <div class="footer-nav">
           <div>{logo()}<p>Carpet, rug and upholstery care for Calgary homes and businesses.</p></div>
-          <div><h3>Explore</h3><a href="/services/">Services & pricing</a><a href="/our-process/">Our process</a><a href="/about-us/">About us</a><a href="/#faq">FAQs</a></div>
+          <div><h3>Explore</h3><a href="/services">Services & pricing</a><a href="/our-process">Our process</a><a href="/about-us">About us</a><a href="/#faq">FAQs</a></div>
           <div><h3>Contact</h3><a href="{PHONE}">(403) 612-6766</a><a class="email-link" href="mailto:{EMAIL}">{EMAIL}</a>{socials()}</div>
         </div>
-        <div class="footer-end"><p>© 2026 Cleaning Guru Carpet & Upholstery Cleaning</p><a href="/policies/">Cancellation policy</a></div>
+        <div class="footer-end"><p>© 2026 Cleaning Guru Carpet & Upholstery Cleaning</p><a href="/policies">Cancellation policy</a></div>
       </div>
     </footer>'''
 
 SERVICES = [
-    ('residential','Residential carpet cleaning','For rooms, stairs and landings in houses, condos and apartments.','$0.35 / sq ft','Freshly cleaned carpet in a living room'),
-    ('commercial','Commercial carpet cleaning','Portable equipment for offices and other commercial spaces.','$0.25 / sq ft','Carpeted office corridor'),
-    ('upholstery','Upholstery cleaning','Care for sofas, sectionals, dining chairs and other fabric furniture.','From $10 / dining chair','Light upholstered armchair'),
+    ('residential','Residential carpet cleaning','Room, stair and landing carpet cleaning for homes, condos and apartments.','$0.35 / sq ft','Freshly cleaned carpet in a living room'),
+    ('commercial','Commercial carpet cleaning','Office carpet cleaning for workspaces, hallways and other commercial interiors.','$0.25 / sq ft','Carpeted office corridor'),
+    ('upholstery','Upholstery cleaning','Couch and sectional cleaning, plus care for loveseats and dining chairs.','From $10 / dining chair','Light upholstered armchair'),
     ('rugs','Area rug cleaning','Cleaning for synthetic and natural fibres, including cowhide rugs.','$0.90 / sq ft','Carpet extraction wand in use')
 ]
 
 def service_card(service):
     key, name, desc, cost, alt = service
     return f'''<article class="service-card">
-      <a class="service-media" href="/services/#{key}" tabindex="-1" aria-hidden="true"><img src="/assets/{key}.jpg" alt="" loading="lazy" width="800" height="520"></a>
-      <div class="service-copy"><p class="rate">{cost}</p><h3><a href="/services/#{key}">{name}</a></h3><p>{desc}</p></div>
+      <a class="service-media" href="/services#{key}" tabindex="-1" aria-hidden="true"><img src="/assets/{key}.jpg" alt="" loading="lazy" width="800" height="520"></a>
+      <div class="service-copy"><p class="rate">{cost}</p><h3><a href="/services#{key}">{name}</a></h3><p>{desc}</p></div>
     </article>'''
 
 FAQ = [
     ('Should I vacuum before my appointment?', 'Please vacuum carpets, rugs and upholstery before your appointment for the best results. You can also add vacuuming to your booking. If neither takes place, Cleaning Guru can’t guarantee the final result.'),
+    ('How much does carpet cleaning cost in Calgary?', 'Residential room carpet cleaning starts at $0.35 per sq ft, with a $100 minimum service charge. Stairs and deep cleaning are priced separately. <a class="text-link" href="/services">See the full Calgary cleaning price list</a>.'),
     ('Do I need to move furniture?', 'Clear loose items and the tops of any furniture that may need to move. Please move fragile or valuable items yourself. Moving heavy furniture or clearing many items may cost extra.'),
     ('Should I tell you about stains ahead of time?', 'Yes. Knowing what caused a stain helps your technician choose the right treatment. If the cause is unknown, we start with our standard stain treatment.'),
     ('Do you offer a senior discount?', 'Yes. Mention it when booking to receive 15% off services on bookings above the $100 minimum.'),
@@ -114,12 +124,15 @@ def home():
             <h1 id="hero-title"><span>A deeper clean.</span><em>A fresher space.</em></h1>
             <div class="hero-detail">
               <img class="hero-thumb" src="/assets/hero-detail.jpg" width="150" height="150" alt="" aria-hidden="true">
-              <div><p>Portable hot water extraction for carpets, rugs and upholstery in Calgary homes and businesses.</p>
+              <div><p>Portable hot water extraction for carpets, area rugs and upholstery in Calgary homes and workplaces.</p>
               <div class="actions">{quote()}{call(cls='button-outline')}</div></div>
             </div>
           </div>
-          <div class="hero-photo"><img src="/assets/hero-sky.jpg" width="1672" height="941" alt="A carpet-cleaning wand on an ivory rug in a sunlit living room" fetchpriority="high"></div>
-          <a class="button button-sky hero-process-link" href="/our-process/">{icon("wand")} How we clean</a>
+          <div class="hero-photo"><picture>
+            <source type="image/webp" srcset="/assets/hero-sky-768.webp 768w, /assets/hero-sky-1672.webp 1672w" sizes="(max-width: 700px) calc(100vw - 32px), (max-width: 900px) calc(100vw - 44px), (max-width: 1130px) calc(100vw - 64px), (max-width: 1488px) calc(100vw - 96px), 1392px">
+            <img src="/assets/hero-sky.jpg" width="1672" height="941" alt="A carpet-cleaning wand on an ivory rug in a sunlit living room" fetchpriority="high">
+          </picture></div>
+          <a class="button button-sky hero-process-link" href="/our-process">{icon("wand")} How we clean</a>
         </section>
         <ul class="trust-strip" aria-label="Cleaning Guru at a glance">
           <li>{icon("shield")} Licensed, insured & WCB covered</li>
@@ -129,13 +142,13 @@ def home():
         </ul>
       </div>
       <section class="block shell" id="services" aria-labelledby="service-title">
-        <div class="section-head"><div><p class="eyebrow">Services & pricing</p><h2 id="service-title">What we <em>clean.</em></h2></div><a class="button button-outline" href="/services/">View all services</a></div>
+        <div class="section-head"><div><p class="eyebrow">Services & pricing</p><h2 id="service-title">What we <em>clean.</em></h2></div><a class="button button-outline" href="/services">View all services</a></div>
         <div class="service-grid">{''.join(service_card(s) for s in SERVICES)}</div>
-        <p class="fine-print">$100 minimum service charge. Find deep-clean, stair and specialty rates on the services page.</p>
+        <p class="fine-print">$100 minimum service charge. See <a class="text-link" href="/services">carpet and upholstery cleaning prices</a> for deep cleans, stairs and specialty services.</p>
       </section>
       <section class="shell process-feature" aria-labelledby="process-title">
         <div class="process-art"><img src="/assets/gallery-3.jpg" alt="Cleaning Guru technician using an extraction wand on a carpet" width="600" height="800" loading="lazy"></div>
-        <div class="process-copy"><p class="eyebrow">{icon("drop")} Our process</p><h2 id="process-title">We bring the <em>equipment to you.</em></h2><p>Our portable hot water extraction system reaches spaces a truck-mounted system can’t. We assess the fabric, pre-treat areas that need extra attention and finish with a dry pass to help with drying.</p><a href="/our-process/" class="button button-light">See how we clean</a></div>
+        <div class="process-copy"><p class="eyebrow">{icon("drop")} Our process</p><h2 id="process-title">We bring the <em>equipment to you.</em></h2><p>Our portable hot water extraction system reaches spaces a truck-mounted system can’t. Often called steam carpet cleaning, the process includes stain pre-treatment where needed and a dry extraction pass to help with drying.</p><a href="/our-process" class="button button-light">See how we clean</a></div>
       </section>
       <section class="block shell" aria-labelledby="work-title">
         <div class="section-head"><div><p class="eyebrow">Photo gallery</p><h2 id="work-title">Our work <em>in Calgary.</em></h2></div><a class="button button-outline" href="https://ca.nextdoor.com/pages/cleaning-guru/">Read local recommendations</a></div>
@@ -157,6 +170,86 @@ SERVICE_RATES = {
  'rugs': ([('Synthetic fibres','$0.90 / sq ft'),('Natural fibres','$1.40 / sq ft')], 'We test rugs for colourfastness. Cowhide rugs can also be cleaned.'),
 }
 
+SERVICE_GUIDES = {
+    'residential': {
+        'route': '/services/residential-carpet-cleaning/',
+        'title': 'Residential Carpet Cleaning Calgary',
+        'description': 'Book carpet cleaning for Calgary homes, condos and apartments. Compare room, stair and deep cleaning rates and get a free quote.',
+        'heading': 'Residential carpet cleaning <em>in Calgary.</em>',
+        'eyebrow': 'Homes, condos & apartments',
+        'intro': 'From one room to a full set of carpeted stairs, we bring portable hot water extraction to Calgary homes.',
+        'section': 'Rooms, stairs & landings',
+        'body': 'Our portable equipment can reach places a truck-mounted setup can’t. Tell us how many rooms, stairs and landings you’d like cleaned so we can price the work before your visit.',
+        'tips': [
+            ('Deep carpet cleaning', 'Deep cleaning adds agitation with cleaning solution in heavily soiled areas. Tell us about high-traffic spots or old stains when you book.'),
+            ('Move-out carpet cleaning', 'If carpet cleaning is on your move-out checklist, tell us which rooms and stairs are included and when you need access to the unit.'),
+            ('Prepare for your visit', 'Vacuum first and clear loose items. If you need us to vacuum or there’s heavy furniture in the way, mention it when you ask for a quote.'),
+        ],
+    },
+    'commercial': {
+        'route': '/services/commercial-carpet-cleaning/',
+        'title': 'Commercial Carpet Cleaning Calgary',
+        'description': 'Calgary office and commercial carpet cleaning with portable hot water extraction. See regular, deep-clean and stair rates and request a free estimate.',
+        'heading': 'Commercial carpet cleaning <em>in Calgary.</em>',
+        'eyebrow': 'Offices & commercial interiors',
+        'intro': 'Carpet cleaning for offices, corridors and stairways in Calgary, with rates for regular and deeper cleaning.',
+        'section': 'Office carpet cleaning',
+        'body': 'Portable hot water extraction gives us access to spaces a truck-mounted system may not reach. Include floor numbers, access instructions and approximate carpet area when requesting a quote.',
+        'tips': [
+            ('High-traffic flooring', 'Flag entrances and busy corridors that may need a deep clean. Deeper cleaning includes agitation in heavily soiled areas.'),
+            ('Price the full job', 'Room carpet is priced by square footage and stairs by the step. Let us know if the job includes both so we can estimate it accurately.'),
+            ('Coordinate building access', 'Tell us about parking, elevators and any building access rules. Ask about contactless service if you won’t be onsite.'),
+        ],
+    },
+    'upholstery': {
+        'route': '/services/upholstery-cleaning/',
+        'title': 'Upholstery & Couch Cleaning in Calgary',
+        'description': 'Get a free quote for couch, sectional, loveseat and dining chair cleaning in Calgary. See Cleaning Guru’s upholstery rates by piece.',
+        'heading': 'Upholstery cleaning <em>in Calgary.</em>',
+        'eyebrow': 'Couches, sectionals & chairs',
+        'intro': 'Have a favourite couch that needs a refresh? We clean sofas, loveseats, sectionals and fabric chairs in Calgary.',
+        'section': 'Couch & sectional cleaning',
+        'body': 'Upholstery is priced by piece. For larger sectionals, share the number of sections and their approximate size. Let us know about any marks you want us to look at.',
+        'tips': [
+            ('Sofas & loveseats', 'Cleaning a three-seat sofa includes up to two throw pillows. Ask about pillow pricing when you book a sectional.'),
+            ('Chairs & ottomans', 'We also clean armchairs, dining chairs and ottomans. Count separate pieces when requesting your estimate.'),
+            ('Stains & fabric care', 'If you know what caused a stain, tell your technician before treatment. Fabric protection and deodorizing are available as extras.'),
+        ],
+    },
+    'rugs': {
+        'route': '/services/area-rug-cleaning/',
+        'title': 'Area Rug Cleaning in Calgary',
+        'description': 'Calgary area rug cleaning for synthetic and natural fibres, including cowhide rugs. See per-square-foot rates and ask for a quote.',
+        'heading': 'Area rug cleaning <em>in Calgary.</em>',
+        'eyebrow': 'Synthetic & natural fibres',
+        'intro': 'Cleaning for the rugs that anchor a room, from synthetic area rugs to natural fibres and cowhide.',
+        'section': 'Care for your rug’s fibres',
+        'body': 'How we clean a rug depends on what it’s made from. We test for colourfastness and price synthetic and natural fibres at different rates.',
+        'tips': [
+            ('Measure the rug', 'Share the length and width with the fibre type if you know it. A photo of the care label is helpful if you’re unsure.'),
+            ('Mention spills and odours', 'Tell us about visible marks or pet odours when you book. That helps us recommend spot treatment or deodorizing where appropriate.'),
+            ('Booking more than one piece?', 'Include every rug in your estimate. If you’re also looking to clean room carpets or a couch, mention them in the same quote request.'),
+        ],
+    },
+}
+
+def service_detail(key):
+    guide = SERVICE_GUIDES[key]
+    name = next(item[1] for item in SERVICES if item[0] == key)
+    rates, note = SERVICE_RATES[key]
+    tips = ''.join(f'<article><h3>{heading}</h3><p>{body}</p></article>' for heading, body in guide['tips'])
+    return f'''<main id="main" class="shell inner-page">
+      {inner_intro(guide["eyebrow"], guide["heading"], guide["intro"])}
+      <article class="maid-card service-detail-card">
+        <div><h2>{guide["section"]}</h2><p>{guide["body"]}</p><div class="actions">{quote(service=name)}{call(cls="button-outline")}</div></div>
+        <div><h3>Cleaning rates</h3>{prices(rates)}<p class="fine-print">{note} The minimum service charge is $100.</p></div>
+      </article>
+      <section class="extra-services">
+        <h2>Before you <em>book.</em></h2><div class="extra-grid">{tips}</div>
+        <div class="actions"><a class="button button-outline" href="/services">Compare all services &amp; prices</a><a class="button button-outline" href="/our-process">See our cleaning process</a></div>
+      </section>
+    </main>'''
+
 def services():
     rows = []
     for key,name,desc,starting_rate,alt in SERVICES:
@@ -176,21 +269,24 @@ def services():
                 <div class="pricing-detail-heading"><p aria-hidden="true">{name}</p><button class="icon-button pricing-close" type="button" aria-label="Close {name.lower()} pricing">{icon("close")}</button></div>
                 {prices(rates)}
                 <p class="fine-print">{note}</p>
-                {quote(service=name, cls="button-outline")}
+                <div class="actions">
+                  {quote(service=name, cls="button-outline")}
+                  <a class="button button-outline" href="{SERVICE_GUIDES[key]['route'].rstrip('/')}" aria-label="{name} service details">Service details</a>
+                </div>
               </div>
             </div>
           </div>
         </article>''')
     return f'''<main id="main" class="shell inner-page">
-      {inner_intro("Calgary cleaning services","Services & <em>pricing.</em>","Find the right service for your space. We offer free estimates and a $100 minimum service charge.")}
+      {inner_intro("Calgary cleaning services","Services & <em>pricing.</em>","Compare rates for carpet cleaning, upholstery and area rugs. Quotes are free and there’s a $100 minimum service charge.")}
       <div class="pricing-grid">{''.join(rows)}</div>
       <section class="extra-services"><p class="eyebrow">More ways we can help</p><h2>Additional <em>services.</em></h2>
         <div class="extra-grid">
-          <article><h3>Spot treatment</h3><p>Standard spot treatment is included. If a stain requires a larger amount of a specialist product, pricing depends on the amount used.</p></article>
-          <article><h3>Fabric protection & deodorizing</h3><p>Ask about 3M Scotchgard and deodorizer options. Pricing varies with the application.</p></article>
+          <article><h3>Carpet stain treatment</h3><p>Standard spot treatment is included. If a stain needs extra specialist product, the price depends on how much is used.</p></article>
+          <article><h3>Fabric protection & pet odours</h3><p>Ask about 3M Scotchgard or deodorizing treatments for pet odours. Pricing varies with the application.</p></article>
           <article><h3>Vacuuming</h3><p>Add vacuuming to your appointment if you need help preparing your carpets, rugs or upholstery.</p></article>
         </div>
-        <article class="maid-card"><div><p class="eyebrow">Homes & workplaces</p><h3>Professional housekeeping</h3><p>Regular, deep and move-in or move-out cleaning. We can clean kitchens, bathrooms, bedrooms and common areas, including floors, baseboards and reachable interior windows.</p>{quote(service="Professional housekeeping")}</div><div>{prices([("Standard housekeeping","$45 / hour"),("Deep cleaning","$50 / hour"),("Apartment minimum","2 hours"),("Townhome minimum","4 hours"),("1,200–1,500 sq ft home minimum","8 hours")])}<p class="fine-print">Larger homes vary. The final estimate depends on the work and time required. Let us know what you need when you book.</p></div></article>
+        <article class="maid-card"><div><p class="eyebrow">Homes & workplaces</p><h3>Housekeeping & move-out cleaning</h3><p>Book regular housekeeping, a deep clean, or move-in and move-out cleaning in Calgary. We can clean kitchens, bathrooms, bedrooms and common areas, including floors, baseboards and reachable interior windows.</p>{quote(service="Professional housekeeping")}</div><div>{prices([("Standard housekeeping","$45 / hour"),("Deep cleaning","$50 / hour"),("Apartment minimum","2 hours"),("Townhome minimum","4 hours"),("1,200–1,500 sq ft home minimum","8 hours")])}<p class="fine-print">Larger homes vary. The final estimate depends on the work and time required. Let us know what you need when you book.</p></div></article>
       </section>
     </main>'''
 
@@ -206,7 +302,7 @@ PROCESS = [
 def process():
     steps = ''.join(f'<li><div><h2>{name}</h2><p>{desc}</p></div></li>' for name,desc in PROCESS)
     return f'''<main id="main" class="shell inner-page">
-      {inner_intro("Our process","How we <em>clean.</em>","From the first walkthrough to the final check, here’s what happens during a Cleaning Guru visit.")}
+      {inner_intro("Portable hot water extraction","How we <em>clean.</em>","Steam carpet cleaning is another name for hot water extraction. We use portable equipment and finish with a dry vacuum pass.")}
       <div class="process-page"><img src="/assets/hero-sky.jpg" alt="A carpet extraction wand and a rug in a living room" width="1672" height="941"><ol>{steps}</ol></div>
     </main>'''
 
@@ -239,19 +335,94 @@ def dialogs():
       <img alt=""><div class="gallery-controls"><button type="button" class="icon-button" data-gallery-step="-1" aria-label="Previous photo">{icon("chevron")}</button><span aria-live="polite"></span><button type="button" class="icon-button next-photo" data-gallery-step="1" aria-label="Next photo">{icon("chevron")}</button></div>
     </dialog>'''
 
-def page(route,title,description,content):
+def canonical_url(route):
+    return SITE_URL + (route.rstrip('/') or '/')
+
+
+def structured_data(route, title, service_key):
+    organization_id = canonical_url('/') + '#cleaning-guru'
+    calgary = {'@type': 'City', 'name': 'Calgary'}
+    if route == '/':
+        graph = [
+            {
+                '@type': 'Organization',
+                '@id': organization_id,
+                'name': 'Cleaning Guru',
+                'alternateName': 'Cleaning Guru Carpet Cleaning',
+                'url': canonical_url('/'),
+                'logo': SITE_URL + '/assets/cleaning-guru-logo-224.png',
+                'telephone': PHONE.removeprefix('tel:'),
+                'email': EMAIL,
+                'foundingDate': '2013',
+                'areaServed': calgary,
+                'sameAs': list(SOCIAL_PROFILES.values()),
+            },
+            {
+                '@type': 'WebSite',
+                '@id': canonical_url('/') + '#website',
+                'name': 'Cleaning Guru',
+                'url': canonical_url('/'),
+                'inLanguage': 'en-CA',
+                'publisher': {'@id': organization_id},
+            },
+        ]
+    else:
+        trail = [('Home', '/')]
+        if service_key:
+            trail.append(('Services & pricing', '/services/'))
+        trail.append((title, route))
+        graph = [{
+            '@type': 'BreadcrumbList',
+            'itemListElement': [
+                {'@type': 'ListItem', 'position': index, 'name': label, 'item': canonical_url(path)}
+                for index, (label, path) in enumerate(trail, 1)
+            ],
+        }]
+        if service_key:
+            name = next(item[1] for item in SERVICES if item[0] == service_key)
+            graph.append({
+                '@type': 'Service',
+                '@id': canonical_url(route) + '#service',
+                'name': name,
+                'serviceType': name,
+                'url': canonical_url(route),
+                'description': SERVICE_GUIDES[service_key]['description'],
+                'provider': {'@id': organization_id},
+                'areaServed': calgary,
+            })
+    return json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('<', '\\u003c')
+
+
+def page(route, title, description, content, service_key=None):
     output = ROOT / route.strip('/') / 'index.html'
-    output.parent.mkdir(parents=True,exist_ok=True)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    page_title = escape(f'{title} | Cleaning Guru')
+    page_description = escape(description)
+    page_url = escape(canonical_url(route))
+    share_image = SITE_URL + '/assets/hero-sky.jpg'
     output.write_text(f'''<!doctype html>
 <html lang="en-CA">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} | Cleaning Guru Calgary</title>
-<meta name="description" content="{description}">
+<title>{page_title}</title>
+<meta name="description" content="{page_description}">
+<link rel="canonical" href="{page_url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cleaning Guru">
+<meta property="og:locale" content="en_CA">
+<meta property="og:title" content="{page_title}">
+<meta property="og:description" content="{page_description}">
+<meta property="og:url" content="{page_url}">
+<meta property="og:image" content="{share_image}">
+<meta property="og:image:width" content="1672">
+<meta property="og:image:height" content="941">
+<meta property="og:image:alt" content="Carpet extraction wand on a rug in a sunlit living room">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fcfdf9">
 <link rel="icon" href="/assets/cleaning-guru-logo.jpg" type="image/jpeg">
 <link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">{structured_data(route, title, service_key)}</script>
 <script defer src="/site.js"></script>
 </head>
 <body>
@@ -261,13 +432,31 @@ def page(route,title,description,content):
 {footer()}
 {dialogs()}
 </body>
-</html>''')
+</html>''', encoding='utf-8')
 
-page('/', 'Carpet & Upholstery Cleaning', 'Portable carpet, rug and upholstery cleaning for Calgary homes and businesses. Call Cleaning Guru for a free estimate.', home())
-page('/services/', 'Services & Pricing', 'Compare carpet, rug, upholstery and housekeeping services from Cleaning Guru in Calgary.', services())
-page('/our-process/', 'Our Cleaning Process', 'See how Cleaning Guru uses hot water extraction to clean carpets and upholstery in Calgary.', process())
-page('/about-us/', 'About Us', 'Cleaning Guru has served Calgary homes and businesses since 2013.', about())
-page('/policies/', 'Cancellation Policy', 'Read Cleaning Guru’s booking and rescheduling policy.', policies())
+
+pages = [
+    ('/', 'Carpet & Upholstery Cleaning Calgary', 'Calgary carpet, upholstery and area rug cleaning with portable hot water extraction. Serving homes and businesses since 2013. Get a free quote.', home()),
+    ('/services/', 'Carpet Cleaning Prices in Calgary', 'See real rates for residential and commercial carpet cleaning, stairs, upholstery and area rugs in Calgary. Free quotes and a $100 minimum service charge.', services()),
+    ('/our-process/', 'Steam Carpet Cleaning in Calgary', 'See how Cleaning Guru uses portable hot water extraction to clean Calgary carpets, from pre-treating stains to the final dry vacuum pass.', process()),
+    ('/about-us/', 'About Our Calgary Carpet Cleaners', 'Meet Cleaning Guru, a Calgary-owned carpet and upholstery cleaning business serving homes and workplaces since 2013.', about()),
+    ('/policies/', 'Cancellation Policy', 'Read Cleaning Guru’s cancellation and rescheduling policy for carpet, upholstery, rug and housekeeping appointments.', policies()),
+]
+for route, title, description, content in pages:
+    page(route, title, description, content)
+
+for key, guide in SERVICE_GUIDES.items():
+    page(guide['route'], guide['title'], guide['description'], service_detail(key), service_key=key)
+
 alias = ROOT / 'cleaning-guru/index.html'
 alias.parent.mkdir(exist_ok=True)
-alias.write_text((ROOT / 'index.html').read_text())
+alias.write_bytes((ROOT / 'index.html').read_bytes())
+
+routes = [item[0] for item in pages] + [guide['route'] for guide in SERVICE_GUIDES.values()]
+locations = '\n'.join(f'  <url><loc>{escape(canonical_url(route))}</loc></url>' for route in routes)
+(ROOT / 'sitemap.xml').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{locations}
+</urlset>
+''', encoding='utf-8')
+(ROOT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n', encoding='utf-8')

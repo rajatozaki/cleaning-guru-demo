@@ -12,6 +12,22 @@ Edit `build.py` for page content or shared markup and run `python3 build.py` to 
 
 Business information, gallery photos and rates come from the [Cleaning Guru website](https://cleaningguru.ca/) and its [services page](https://cleaningguru.ca/services). The process, team photo and cancellation terms come from the original [process](https://cleaningguru.ca/our-process), [about](https://cleaningguru.ca/about-us) and [policies](https://cleaningguru.ca/policies) pages.
 
+## Search and publishing
+
+The HTML generator emits a title, description, canonical URL and social preview for each page. It also builds the sitemap and robots file. Canonicals retain the existing paths on `https://cleaningguru.ca`. The duplicate `/cleaning-guru/` route canonicalizes to the homepage. Serve the canonical paths directly on the official host and keep this sitemap at `/sitemap.xml`. The public Vercel demo is intended for review and sends an `X-Robots-Tag: noindex` header. [Google canonical URL guidance](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)
+
+| Page | Calgary search intent |
+| --- | --- |
+| Home | Carpet cleaning, upholstery cleaning, portable hot water extraction |
+| Services & pricing | Carpet cleaning prices, deep cleaning and stair rates |
+| Residential carpet | Home, condo, apartment, stair and move-out carpet cleaning |
+| Commercial carpet | Office and commercial carpet cleaning, high-traffic areas |
+| Upholstery | Couch, sofa, sectional, loveseat and dining chair cleaning |
+| Area rugs | Area rug cleaning, synthetic and natural fibres |
+| Our process | Steam carpet cleaning, hot water extraction, stain pre-treatment |
+
+Terms are prioritized by relevance to the business and the language used in Calgary search results. Search volumes and ranking changes require Google Ads or Search Console data. [Cleaning Guru service details](https://cleaningguru.ca/services) · [Google SEO guidance](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)
+
 ## Branding
 
 The official house-and-leaf logo is the original [Cleaning Guru website asset](https://img1.wsimg.com/isteam/ip/994a1b93-a705-4603-9141-9e0bf2f03589/logo/e7787e15-0c47-4dde-9dda-143f62344913.jpg), saved locally as `dist/assets/cleaning-guru-logo.jpg`. The palette uses logo-inspired leaf green and walnut, with sky blue (`#8dcfed`) for accents.
