@@ -117,30 +117,27 @@ GALLERY = [
 
 def home():
     return f'''<main id="main">
-      <div class="shell">
-        <section class="hero" aria-labelledby="hero-title">
-          <div class="hero-content">
-            <p class="eyebrow hero-kicker">{icon("pin")} Carpet & upholstery cleaning in Calgary</p>
-            <h1 id="hero-title"><span>A deeper clean.</span><em>A fresher space.</em></h1>
-            <div class="hero-detail">
-              <img class="hero-thumb" src="/assets/hero-detail.jpg" width="150" height="150" alt="" aria-hidden="true">
-              <div><p>Portable hot water extraction for carpets, area rugs and upholstery in Calgary homes and workplaces.</p>
-              <div class="actions">{quote()}{call(cls='button-outline')}</div></div>
-            </div>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-content shell">
+          <p class="eyebrow hero-kicker">{icon("pin")} Carpet &amp; upholstery cleaning in Calgary</p>
+          <h1 id="hero-title"><span>A deeper clean.</span><em>A fresher space.</em></h1>
+          <p class="hero-description">Portable hot water extraction for carpets, area rugs and upholstery in Calgary homes and workplaces.</p>
+          <div class="actions hero-actions">
+            {quote()}
+            <a class="button button-outline" href="/our-process">{icon("wand")} See how we clean</a>
           </div>
-          <div class="hero-photo"><picture>
-            <source type="image/webp" srcset="/assets/hero-sky-768.webp 768w, /assets/hero-sky-1672.webp 1672w" sizes="(max-width: 700px) calc(100vw - 32px), (max-width: 900px) calc(100vw - 44px), (max-width: 1130px) calc(100vw - 64px), (max-width: 1488px) calc(100vw - 96px), 1392px">
-            <img src="/assets/hero-sky.jpg" width="1672" height="941" alt="A carpet-cleaning wand on an ivory rug in a sunlit living room" fetchpriority="high">
-          </picture></div>
-          <a class="button button-sky hero-process-link" href="/our-process">{icon("wand")} How we clean</a>
-        </section>
-        <ul class="trust-strip" aria-label="Cleaning Guru at a glance">
-          <li>{icon("shield")} Licensed, insured & WCB covered</li>
-          <li>{icon("drop")} Portable hot water extraction</li>
-          <li>{icon("house")} Residential & commercial</li>
-          <li>{icon("pin")} Calgary owned since 2013</li>
-        </ul>
-      </div>
+        </div>
+        <div class="hero-photo"><picture>
+          <source type="image/webp" srcset="/assets/hero-extraction-768.webp 768w, /assets/hero-extraction-1680.webp 1680w" sizes="(max-width: 479px) 480px, 100vw">
+          <img src="/assets/hero-extraction.jpg" width="1680" height="840" alt="A technician uses a hot water extraction wand on a rug in a sunlit living room" fetchpriority="high">
+        </picture></div>
+      </section>
+      <ul class="trust-strip shell" aria-label="Cleaning Guru at a glance">
+        <li>{icon("shield")} Licensed, insured &amp; WCB covered</li>
+        <li>{icon("drop")} Portable hot water extraction</li>
+        <li>{icon("house")} Residential &amp; commercial</li>
+        <li>{icon("pin")} Calgary owned since 2013</li>
+      </ul>
       <section class="block shell" id="services" aria-labelledby="service-title">
         <div class="section-head"><div><p class="eyebrow">Services & pricing</p><h2 id="service-title">What we <em>clean.</em></h2></div><a class="button button-outline" href="/services">View all services</a></div>
         <div class="service-grid">{''.join(service_card(s) for s in SERVICES)}</div>
@@ -399,7 +396,8 @@ def page(route, title, description, content, service_key=None):
     page_title = escape(f'{title} | Cleaning Guru')
     page_description = escape(description)
     page_url = escape(canonical_url(route))
-    share_image = SITE_URL + '/assets/hero-sky.jpg'
+    image_file, image_width, image_height = ('hero-extraction.jpg', 1680, 840) if route == '/' else ('hero-sky.jpg', 1672, 941)
+    share_image = f'{SITE_URL}/assets/{image_file}'
     output.write_text(f'''<!doctype html>
 <html lang="en-CA">
 <head>
@@ -415,8 +413,8 @@ def page(route, title, description, content, service_key=None):
 <meta property="og:description" content="{page_description}">
 <meta property="og:url" content="{page_url}">
 <meta property="og:image" content="{share_image}">
-<meta property="og:image:width" content="1672">
-<meta property="og:image:height" content="941">
+<meta property="og:image:width" content="{image_width}">
+<meta property="og:image:height" content="{image_height}">
 <meta property="og:image:alt" content="Carpet extraction wand on a rug in a sunlit living room">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fcfdf9">
